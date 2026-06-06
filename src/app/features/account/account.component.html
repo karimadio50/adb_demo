@@ -1,0 +1,178 @@
+<div class="breadcrumb-bar">
+  <div class="container">
+    <nav class="breadcrumb">
+      <a routerLink="/">Accueil</a>
+      <i class="fas fa-chevron-right"></i>
+      <span class="current">Mon Compte</span>
+    </nav>
+  </div>
+</div>
+
+<div class="container account-layout section-padding">
+
+  <!-- Sidebar -->
+  <aside class="account-sidebar">
+    <div class="user-profile-summary">
+      <div class="user-avatar">
+        {{ user()?.firstName?.charAt(0) }}{{ user()?.lastName?.charAt(0) }}
+      </div>
+      <div class="user-info">
+        <h3>{{ user()?.firstName }} {{ user()?.lastName }}</h3>
+        <p>{{ user()?.email }}</p>
+      </div>
+    </div>
+
+    <nav class="account-nav">
+      <button class="nav-btn" [class.active]="activeTab() === 'dashboard'" (click)="activeTab.set('dashboard')">
+        <i class="fas fa-layer-group"></i> Tableau de bord
+      </button>
+      <button class="nav-btn" [class.active]="activeTab() === 'orders'" (click)="activeTab.set('orders')">
+        <i class="fas fa-box"></i> Mes commandes
+      </button>
+      <button class="nav-btn" [class.active]="activeTab() === 'wishlist'" (click)="activeTab.set('wishlist')">
+        <i class="fas fa-heart"></i> Ma liste d'envies
+      </button>
+      <button class="nav-btn" [class.active]="activeTab() === 'settings'" (click)="activeTab.set('settings')">
+        <i class="fas fa-user-cog"></i> Paramètres
+      </button>
+      @if (isAdmin()) {
+        <a routerLink="/admin" class="nav-btn admin-link">
+          <i class="fas fa-shield-alt"></i> Espace Admin
+        </a>
+      }
+      <button class="nav-btn logout-btn" (click)="logout()">
+        <i class="fas fa-sign-out-alt"></i> Déconnexion
+      </button>
+    </nav>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="account-main">
+    
+    <!-- DASHBOARD -->
+    @if (activeTab() === 'dashboard') {
+      <h2 class="section-title-sm">Bienvenue dans votre espace</h2>
+      <p class="text-muted">Depuis le tableau de bord de votre compte, vous pouvez visualiser vos commandes récentes, gérer vos adresses de livraison et de facturation ainsi que changer votre mot de passe et les détails de votre compte.</p>
+
+      <div class="dashboard-grid">
+        <div class="dash-card" (click)="activeTab.set('orders')">
+          <div class="dash-icon"><i class="fas fa-box"></i></div>
+          <div class="dash-info">
+            <h3>Commandes</h3>
+            <p>{{ orders().length }} commande(s)</p>
+          </div>
+        </div>
+        <div class="dash-card" (click)="activeTab.set('wishlist')">
+          <div class="dash-icon"><i class="fas fa-heart"></i></div>
+          <div class="dash-info">
+            <h3>Favoris</h3>
+            <p>{{ wishlistItems().length }} produit(s)</p>
+          </div>
+        </div>
+        <div class="dash-card" (click)="activeTab.set('settings')">
+          <div class="dash-icon"><i class="fas fa-map-marker-alt"></i></div>
+          <div class="dash-info">
+            <h3>Adresses</h3>
+            <p>1 adresse enregistrée</p>
+          </div>
+        </div>
+      </div>
+    }
+
+    <!-- ORDERS -->
+    @if (activeTab() === 'orders') {
+      <h2 class="section-title-sm">Mes Commandes</h2>
+      
+      @if (orders().length === 0) {
+        <div class="empty-state">
+          <i class="fas fa-box-open"></i>
+          <p>Vous n'avez passé aucune commande pour le moment.</p>
+          <a routerLink="/boutique" class="btn btn-primary">Parcourir la boutique</a>
+        </div>
+      } @else {
+        <div class="orders-list">
+          @for (order of orders(); track order.id) {
+            <div class="order-card">
+              <div class="order-card-header">
+                <div class="order-meta">
+                  <strong>Commande #{{ order.orderNumber }}</strong>
+                  <span>Placée le {{ order.createdAt | date:'dd/MM/yyyy' }}</span>
+                </div>
+                <div class="order-status-wrap">
+                  <span class="status-badge" [class]="'status-' + order.status">{{ getStatusLabel(order.status) }}</span>
+                </div>
+              </div>
+              <div class="order-card-body">
+                <div class="order-items-preview">
+                  @for (item of order.items.slice(0, 3); track item.productId) {
+                    <div class="order-item-mini">
+                      <span class="qty">{{ item.quantity }}x</span>
+                      <span class="name">{{ item.productName }}</span>
+                    </div>
+                  }
+                  @if (order.items.length > 3) {
+                    <div class="order-item-more">et {{ order.items.length - 3 }} autre(s) article(s)</div>
+                  }
+                </div>
+                <div class="order-total-block">
+                  <span class="total-label">Total :</span>
+                  <span class="total-val">{{ order.total | fcfa }}</span>
+                </div>
+              </div>
+              <div class="order-card-footer">
+                <a [routerLink]="['/confirmation', order.orderNumber]" class="btn btn-outline btn-sm">Voir les détails</a>
+              </div>
+            </div>
+          }
+        </div>
+      }
+    }
+
+    <!-- WISHLIST -->
+    @if (activeTab() === 'wishlist') {
+      <h2 class="section-title-sm">Ma Liste d'Envies</h2>
+      
+      @if (wishlistItems().length === 0) {
+        <div class="empty-state">
+          <i class="far fa-heart"></i>
+          <p>Votre liste d'envies est vide.</p>
+          <a routerLink="/boutique" class="btn btn-primary">Parcourir la boutique</a>
+        </div>
+      } @else {
+        <div class="product-grid">
+          @for (product of wishlistItems(); track product.id) {
+            <app-product-card [product]="product"></app-product-card>
+          }
+        </div>
+      }
+    }
+
+    <!-- SETTINGS -->
+    @if (activeTab() === 'settings') {
+      <h2 class="section-title-sm">Paramètres du compte</h2>
+      
+      <form class="settings-form">
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">Prénom</label>
+            <input type="text" class="form-control" [value]="user()?.firstName">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Nom</label>
+            <input type="text" class="form-control" [value]="user()?.lastName">
+          </div>
+          <div class="form-group full-width">
+            <label class="form-label">Email</label>
+            <input type="email" class="form-control" [value]="user()?.email" readonly disabled>
+          </div>
+          <div class="form-group full-width">
+            <label class="form-label">Téléphone</label>
+            <input type="tel" class="form-control" [value]="user()?.phone">
+          </div>
+        </div>
+        <button type="button" class="btn btn-primary mt-4">Enregistrer les modifications</button>
+      </form>
+    }
+
+  </main>
+</div>

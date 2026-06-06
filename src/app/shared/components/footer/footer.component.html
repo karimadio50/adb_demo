@@ -1,0 +1,171 @@
+<!-- Newsletter Banner -->
+<div class="newsletter-section">
+  <div class="container newsletter-inner">
+    <div class="newsletter-text">
+      <i class="fas fa-envelope-open-text"></i>
+      <div>
+        <h3>Abonnez-vous à notre newsletter</h3>
+        <p>Recevez nos offres exclusives, conseils beauté et nouveautés en avant-première.</p>
+      </div>
+    </div>
+    <form class="newsletter-form" (submit)="subscribe($event)">
+      <input
+        type="email"
+        placeholder="Votre adresse email"
+        class="newsletter-input"
+        [(ngModel)]="email"
+        name="email"
+        required
+      >
+      <button type="submit" class="btn btn-primary">
+        <i class="fas fa-paper-plane"></i>
+        S'abonner
+      </button>
+    </form>
+    @if (subscribed) {
+      <div class="newsletter-success">
+        <i class="fas fa-check-circle"></i> Merci ! Vous êtes maintenant abonné(e).
+      </div>
+    }
+  </div>
+</div>
+
+<!-- Main Footer -->
+<footer class="footer-main">
+  <div class="container footer-grid">
+
+    <!-- Column 1: Brand -->
+    <div class="footer-col footer-brand">
+        <a routerLink="/" class="footer-logo">
+          <img src="assets/images/logo.png" alt="ADB Services Logo" class="footer-logo-img" />
+        </a>
+      <p class="footer-tagline">
+        Votre spécialiste en cosmétiques naturels en Côte d'Ivoire.
+        Produits de qualité, livraison rapide, beauté authentiquement africaine.
+      </p>
+      <div class="footer-social">
+        <a href="https://www.facebook.com" target="_blank" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+        <a href="https://www.instagram.com" target="_blank" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+        <a href="https://www.tiktok.com" target="_blank" aria-label="TikTok"><i class="fab fa-tiktok"></i></a>
+        <a href="https://www.youtube.com" target="_blank" aria-label="YouTube"><i class="fab fa-youtube"></i></a>
+        <a href="https://wa.me/2252700000000" target="_blank" aria-label="WhatsApp"><i class="fab fa-whatsapp"></i></a>
+      </div>
+
+      <!-- Payment Methods -->
+      <div class="footer-payments">
+        <span class="payments-label">Paiements acceptés :</span>
+        <div class="payment-icons">
+          <span class="payment-badge orange">Orange Money</span>
+          <span class="payment-badge mtn">MTN MoMo</span>
+          <span class="payment-badge wave">Wave</span>
+          <span class="payment-badge moov">Moov</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Column 2: Boutique -->
+    <div class="footer-col">
+      <h4 class="footer-col-title">Boutique</h4>
+      <ul class="footer-links">
+        <li><a routerLink="/boutique">Tous les produits</a></li>
+        <li><a [routerLink]="['/boutique']" [queryParams]="{categorie:'savons'}">Savons Gommants</a></li>
+        <li><a [routerLink]="['/boutique']" [queryParams]="{categorie:'huiles'}">Huiles de Soin</a></li>
+        <li><a [routerLink]="['/boutique']" [queryParams]="{categorie:'pomades'}">Pomades & Crèmes</a></li>
+        <li><a [routerLink]="['/boutique']" [queryParams]="{categorie:'parfums'}">Parfums</a></li>
+        <li><a [routerLink]="['/boutique']" [queryParams]="{categorie:'soins'}">Soins & Beauté</a></li>
+        <li><a [routerLink]="['/boutique']" [queryParams]="{badge:'promo'}">🔥 Promotions</a></li>
+        <li><a [routerLink]="['/boutique']" [queryParams]="{badge:'new'}">✨ Nouveautés</a></li>
+        <li><a [routerLink]="['/boutique']" [queryParams]="{badge:'bestseller'}">⭐ Best-sellers</a></li>
+      </ul>
+    </div>
+
+    <!-- Column 3: Service Client -->
+    <div class="footer-col">
+      <h4 class="footer-col-title">Service Client</h4>
+      <ul class="footer-links">
+        <li><a routerLink="/faq">FAQ</a></li>
+        <li><a routerLink="/contact">Nous contacter</a></li>
+        <li><a routerLink="/livraison">Livraison & Délais</a></li>
+        <li><a routerLink="/retours">Retours & Remboursements</a></li>
+        <li><a routerLink="/compte">Mon compte</a></li>
+        <li><a routerLink="/compte/commandes">Mes commandes</a></li>
+      </ul>
+      <div class="footer-contact-info">
+        <a href="tel:+2252700000000" class="contact-item">
+          <i class="fas fa-phone"></i> +225 07 00 00 00 00
+        </a>
+        <a href="https://wa.me/2252700000000" target="_blank" class="contact-item whatsapp">
+          <i class="fab fa-whatsapp"></i> Commander sur WhatsApp
+        </a>
+        <div class="contact-item">
+          <i class="far fa-clock"></i> Lun–Sam 8h–18h
+        </div>
+      </div>
+    </div>
+
+    <!-- Column 4: À Propos -->
+    <div class="footer-col">
+      <h4 class="footer-col-title">À Propos</h4>
+      <ul class="footer-links">
+        <li><a routerLink="/a-propos">Notre histoire</a></li>
+        <li><a routerLink="/blog">Blog Beauté</a></li>
+        <li><a routerLink="/mentions-legales">Mentions légales</a></li>
+        <li><a routerLink="/cgv">CGV</a></li>
+        <li><a routerLink="/admin">Back-office Admin</a></li>
+      </ul>
+      <div class="footer-address">
+        <h5>Notre boutique</h5>
+        <p><i class="fas fa-map-marker-alt"></i> Cocody, Abidjan, Côte d'Ivoire</p>
+        <p><i class="far fa-envelope"></i> contact&#64;adbservices.ci</p>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- Trust Badges -->
+<div class="trust-bar">
+  <div class="container trust-inner">
+    <div class="trust-item">
+      <i class="fas fa-truck"></i>
+      <div>
+        <strong>Livraison rapide</strong>
+        <span>24-48h à Abidjan</span>
+      </div>
+    </div>
+    <div class="trust-item">
+      <i class="fas fa-leaf"></i>
+      <div>
+        <strong>Produits naturels</strong>
+        <span>Ingrédients authentiques</span>
+      </div>
+    </div>
+    <div class="trust-item">
+      <i class="fas fa-headset"></i>
+      <div>
+        <strong>Support WhatsApp</strong>
+        <span>Réponse en moins d'1h</span>
+      </div>
+    </div>
+    <div class="trust-item">
+      <i class="fas fa-undo"></i>
+      <div>
+        <strong>Retours faciles</strong>
+        <span>7 jours pour changer d'avis</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Footer Bottom -->
+<div class="footer-bottom">
+  <div class="container footer-bottom-inner">
+    <p>© 2026 ADB Services. Tous droits réservés. Abidjan, Côte d'Ivoire.</p>
+    <div class="footer-bottom-links">
+      <a routerLink="/mentions-legales">Mentions légales</a>
+      <span>·</span>
+      <a routerLink="/cgv">CGV</a>
+      <span>·</span>
+      <a routerLink="/politique-confidentialite">Confidentialité</a>
+    </div>
+  </div>
+</div>

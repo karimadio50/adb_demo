@@ -1,0 +1,254 @@
+<div class="breadcrumb-bar">
+  <div class="container">
+    <nav class="breadcrumb">
+      <a routerLink="/">Accueil</a>
+      <i class="fas fa-chevron-right"></i>
+      <a routerLink="/boutique">Boutique</a>
+      @if (product) {
+        <i class="fas fa-chevron-right"></i>
+        <span class="current">{{ product.name }}</span>
+      }
+    </nav>
+  </div>
+</div>
+
+@if (product) {
+  <div class="container product-detail-layout section-padding">
+
+    <!-- ===== LEFT: IMAGES ===== -->
+    <div class="product-gallery">
+      <div class="gallery-main">
+        <img [src]="selectedImage()" [alt]="product.name" class="main-image">
+        @if (product.badges?.length) {
+          <div class="gallery-badges">
+            @for (b of product.badges!; track b) {
+              <span class="badge" [class]="'badge-' + b">{{ getBadgeLabel(b) }}</span>
+            }
+          </div>
+        }
+        @if (product.discount) {
+          <div class="discount-circle">-{{ product.discount }}%</div>
+        }
+        <div class="gallery-actions">
+          <button class="gallery-action-btn" [class.active]="isInWishlist()"
+            (click)="toggleWishlist()" [title]="isInWishlist() ? 'Retirer des favoris' : 'Ajouter aux favoris'">
+            <i [class]="isInWishlist() ? 'fas fa-heart' : 'far fa-heart'"></i>
+          </button>
+          <button class="gallery-action-btn" (click)="shareProduct()" title="Partager">
+            <i class="fas fa-share-alt"></i>
+          </button>
+        </div>
+      </div>
+
+      @if (product.images.length > 1) {
+        <div class="gallery-thumbs">
+          @for (img of product.images; track img; let i = $index) {
+            <button class="thumb" [class.active]="selectedImageIndex() === i" (click)="selectImage(i)">
+              <img [src]="img" [alt]="product.name + ' - vue ' + (i + 1)">
+            </button>
+          }
+        </div>
+      }
+    </div>
+
+    <!-- ===== RIGHT: INFO ===== -->
+    <div class="product-info-panel">
+
+      <div class="product-brand-line">
+        <span class="product-brand-badge">{{ product.brand }}</span>
+        <span class="product-sku">Réf : {{ product.id.toUpperCase() }}</span>
+      </div>
+
+      <h1 class="product-title">{{ product.name }}</h1>
+
+      <!-- Rating -->
+      <div class="product-rating-row">
+        <div class="stars">
+          @for (star of getStars(); track $index) {
+            <i [class]="star"></i>
+          }
+        </div>
+        <a href="#reviews" class="rating-text">
+          {{ product.rating }}/5 — {{ product.reviewCount }} avis
+        </a>
+        @if (product.stock > 0) {
+          <span class="stock-badge in-stock">
+            <i class="fas fa-check-circle"></i>
+            En stock ({{ product.stock }})
+          </span>
+        } @else {
+          <span class="stock-badge out-of-stock">
+            <i class="fas fa-times-circle"></i>
+            Rupture de stock
+          </span>
+        }
+      </div>
+
+      <!-- Price -->
+      <div class="product-price-block">
+        <span class="price-main">{{ product.price | fcfa }}</span>
+        @if (product.originalPrice) {
+          <span class="price-crossed">{{ product.originalPrice | fcfa }}</span>
+          <span class="price-save">
+            Économisez {{ (product.originalPrice - product.price) | fcfa }}
+          </span>
+        }
+      </div>
+
+      <!-- Description -->
+      <p class="product-description">{{ product.description }}</p>
+
+      <!-- Variants -->
+      @if (product.variants?.length) {
+        <div class="variant-selector">
+          <label class="variant-label">
+            Format / Taille :
+            <strong>{{ selectedVariant() ?? 'Choisir' }}</strong>
+          </label>
+          <div class="variant-options">
+            @for (variant of product.variants!; track variant.name) {
+              <button
+                class="variant-btn"
+                [class.active]="selectedVariant() === variant.name"
+                [class.disabled]="variant.stock <= 0"
+                (click)="selectVariant(variant)"
+                [disabled]="variant.stock <= 0"
+              >
+                {{ variant.name }}
+                @if (variant.stock <= 0) {
+                  <span class="variant-unavailable">Indisponible</span>
+                }
+              </button>
+            }
+          </div>
+        </div>
+      }
+
+      <!-- Quantity + Add to Cart -->
+      <div class="cart-actions">
+        <div class="quantity-control">
+          <button class="qty-btn" (click)="decreaseQty()" [disabled]="quantity() <= 1">
+            <i class="fas fa-minus"></i>
+          </button>
+          <span class="qty-display">{{ quantity() }}</span>
+          <button class="qty-btn" (click)="increaseQty()" [disabled]="quantity() >= product.stock">
+            <i class="fas fa-plus"></i>
+          </button>
+        </div>
+
+        <button
+          class="btn btn-primary btn-lg add-cart-btn"
+          (click)="addToCart()"
+          [disabled]="product.stock === 0"
+          [class.added]="justAdded()"
+        >
+          @if (justAdded()) {
+            <i class="fas fa-check"></i> Ajouté au panier !
+          } @else {
+            <i class="fas fa-shopping-bag"></i> Ajouter au panier
+          }
+        </button>
+      </div>
+
+      <!-- WhatsApp Order -->
+      <a
+        [href]="getWhatsAppLink()"
+        target="_blank"
+        class="btn btn-whatsapp btn-lg whatsapp-order-btn"
+      >
+        <i class="fab fa-whatsapp"></i>
+        Commander via WhatsApp
+      </a>
+
+      <!-- Trust icons -->
+      <div class="product-trust">
+        <div class="trust-mini">
+          <i class="fas fa-truck-fast"></i>
+          <span>Livraison 24-48h</span>
+        </div>
+        <div class="trust-mini">
+          <i class="fas fa-shield-halved"></i>
+          <span>Paiement sécurisé</span>
+        </div>
+        <div class="trust-mini">
+          <i class="fas fa-rotate-left"></i>
+          <span>Retours 7 jours</span>
+        </div>
+        <div class="trust-mini">
+          <i class="fas fa-leaf"></i>
+          <span>100% naturel</span>
+        </div>
+      </div>
+
+      <!-- Product Details Accordion -->
+      <div class="product-accordion">
+        <button class="accordion-btn" [class.open]="openTab() === 'details'" (click)="toggleTab('details')">
+          <span>Détails du produit</span>
+          <i class="fas fa-chevron-down"></i>
+        </button>
+        @if (openTab() === 'details') {
+          <div class="accordion-content">
+            @if (product.ingredients) {
+              <p><strong>Ingrédients :</strong> {{ product.ingredients }}</p>
+            }
+            @if (product.weight) {
+              <p><strong>Contenance :</strong> {{ product.weight }}</p>
+            }
+            @if (product.usage) {
+              <p><strong>Utilisation :</strong> {{ product.usage }}</p>
+            }
+          </div>
+        }
+
+        <button class="accordion-btn" [class.open]="openTab() === 'livraison'" (click)="toggleTab('livraison')">
+          <span>Livraison & Retours</span>
+          <i class="fas fa-chevron-down"></i>
+        </button>
+        @if (openTab() === 'livraison') {
+          <div class="accordion-content">
+            <p>🚚 <strong>Livraison à Abidjan :</strong> 24 à 48h ouvrées — 1 000 FCFA</p>
+            <p>🌍 <strong>Livraison nationale :</strong> 3 à 5 jours — 3 000 FCFA</p>
+            <p>🎁 <strong>Livraison gratuite</strong> dès 25 000 FCFA d'achat</p>
+            <p>↩️ <strong>Retours :</strong> 7 jours après réception pour tout article non ouvert</p>
+          </div>
+        }
+
+        <button class="accordion-btn" [class.open]="openTab() === 'paiement'" (click)="toggleTab('paiement')">
+          <span>Modes de paiement</span>
+          <i class="fas fa-chevron-down"></i>
+        </button>
+        @if (openTab() === 'paiement') {
+          <div class="accordion-content">
+            <p>💳 Orange Money · MTN MoMo · Wave · Moov Money · Paiement à la livraison</p>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== RELATED PRODUCTS ===== -->
+  @if (relatedProducts.length > 0) {
+    <section class="section-padding bg-light">
+      <div class="container">
+        <div class="section-title">
+          <span class="overline">Vous aimerez aussi</span>
+          <h2>Produits similaires</h2>
+          <div class="underline-gold"></div>
+        </div>
+        <div class="product-grid">
+          @for (p of relatedProducts; track p.id) {
+            <app-product-card [product]="p"></app-product-card>
+          }
+        </div>
+      </div>
+    </section>
+  }
+
+} @else {
+  <div class="container" style="padding: 4rem 0; text-align:center;">
+    <i class="fas fa-search" style="font-size:3rem; color:var(--border); display:block; margin-bottom:1rem;"></i>
+    <h2>Produit introuvable</h2>
+    <p style="color:var(--text-muted); margin-bottom:1.5rem;">Ce produit n'existe pas ou a été retiré de la boutique.</p>
+    <a routerLink="/boutique" class="btn btn-primary">Retour à la boutique</a>
+  </div>
+}

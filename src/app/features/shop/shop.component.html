@@ -1,0 +1,240 @@
+<!-- Breadcrumb -->
+<div class="breadcrumb-bar">
+  <div class="container">
+    <nav class="breadcrumb">
+      <a routerLink="/">Accueil</a>
+      <span class="separator"><i class="fas fa-chevron-right"></i></span>
+      <span class="current">Boutique</span>
+      @if (activeCategory()) {
+        <span class="separator"><i class="fas fa-chevron-right"></i></span>
+        <span class="current">{{ getCategoryLabel(activeCategory()!) }}</span>
+      }
+    </nav>
+  </div>
+</div>
+
+<div class="container shop-layout">
+
+  <!-- ===== SIDEBAR FILTERS ===== -->
+  <aside class="shop-sidebar" [class.open]="sidebarOpen()">
+    <div class="sidebar-header">
+      <h3>Filtres</h3>
+      <button class="sidebar-close-btn" (click)="closeSidebar()">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+
+    <!-- Active Filters -->
+    @if (hasActiveFilters()) {
+      <div class="active-filters">
+        <div class="active-filters-header">
+          <span>Filtres actifs</span>
+          <button (click)="clearAllFilters()" class="clear-all-btn">Tout effacer</button>
+        </div>
+        @if (filters.category) {
+          <span class="active-filter-tag">
+            {{ getCategoryLabel(filters.category) }}
+            <button (click)="removeFilter('category')"><i class="fas fa-times"></i></button>
+          </span>
+        }
+        @if (filters.brand) {
+          <span class="active-filter-tag">
+            {{ filters.brand }}
+            <button (click)="removeFilter('brand')"><i class="fas fa-times"></i></button>
+          </span>
+        }
+        @if (filters.badge) {
+          <span class="active-filter-tag">
+            {{ getBadgeLabel(filters.badge) }}
+            <button (click)="removeFilter('badge')"><i class="fas fa-times"></i></button>
+          </span>
+        }
+      </div>
+    }
+
+    <!-- Category Filter -->
+    <div class="filter-group">
+      <h4 class="filter-title">Catégorie</h4>
+      <div class="filter-options">
+        <label class="filter-option" [class.checked]="!filters.category">
+          <input type="radio" name="category" [checked]="!filters.category" (change)="setCategory(null)">
+          <span>Tout ({{ totalCount() }})</span>
+        </label>
+        @for (cat of categoryOptions; track cat.id) {
+          <label class="filter-option" [class.checked]="filters.category === cat.id">
+            <input type="radio" name="category" [checked]="filters.category === cat.id" (change)="setCategory(cat.id)">
+            <span>{{ cat.name }} ({{ cat.count }})</span>
+          </label>
+        }
+      </div>
+    </div>
+
+    <!-- Brand Filter -->
+    <div class="filter-group">
+      <h4 class="filter-title">Marque</h4>
+      <div class="filter-options">
+        <label class="filter-option" [class.checked]="!filters.brand">
+          <input type="radio" name="brand" [checked]="!filters.brand" (change)="setBrand(null)">
+          <span>Toutes les marques</span>
+        </label>
+        @for (brand of brands; track brand) {
+          <label class="filter-option" [class.checked]="filters.brand === brand">
+            <input type="radio" name="brand" [checked]="filters.brand === brand" (change)="setBrand(brand)">
+            <span>{{ brand }}</span>
+          </label>
+        }
+      </div>
+    </div>
+
+    <!-- Price Filter -->
+    <div class="filter-group">
+      <h4 class="filter-title">Prix</h4>
+      <div class="price-filter">
+        <div class="price-inputs">
+          <div class="price-input-wrap">
+            <span>Min</span>
+            <input type="number" [(ngModel)]="minPrice" (change)="applyPriceFilter()"
+              class="form-control price-input" placeholder="0">
+          </div>
+          <span class="price-sep">—</span>
+          <div class="price-input-wrap">
+            <span>Max</span>
+            <input type="number" [(ngModel)]="maxPrice" (change)="applyPriceFilter()"
+              class="form-control price-input" placeholder="50000">
+          </div>
+        </div>
+      </div>
+      <div class="price-ranges">
+        @for (range of priceRanges; track range.label) {
+          <button
+            class="price-range-btn"
+            [class.active]="minPrice === range.min && maxPrice === range.max"
+            (click)="setQuickPriceRange(range.min, range.max)"
+          >
+            {{ range.label }}
+          </button>
+        }
+      </div>
+    </div>
+
+    <!-- Badge Filter -->
+    <div class="filter-group">
+      <h4 class="filter-title">Sélection</h4>
+      <div class="filter-options">
+        <label class="filter-option" [class.checked]="!filters.badge">
+          <input type="radio" name="badge" [checked]="!filters.badge" (change)="setBadge(null)">
+          <span>Tous les produits</span>
+        </label>
+        <label class="filter-option" [class.checked]="filters.badge === 'bestseller'">
+          <input type="radio" name="badge" [checked]="filters.badge === 'bestseller'" (change)="setBadge('bestseller')">
+          <span>⭐ Best-sellers</span>
+        </label>
+        <label class="filter-option" [class.checked]="filters.badge === 'new'">
+          <input type="radio" name="badge" [checked]="filters.badge === 'new'" (change)="setBadge('new')">
+          <span>✨ Nouveautés</span>
+        </label>
+        <label class="filter-option" [class.checked]="filters.badge === 'promo'">
+          <input type="radio" name="badge" [checked]="filters.badge === 'promo'" (change)="setBadge('promo')">
+          <span>🔥 Promotions</span>
+        </label>
+      </div>
+    </div>
+
+    <button class="btn btn-primary btn-block" (click)="closeSidebar()">
+      <i class="fas fa-check"></i>
+      Appliquer les filtres
+    </button>
+  </aside>
+
+  @if (sidebarOpen()) {
+    <div class="overlay" (click)="closeSidebar()"></div>
+  }
+
+  <!-- ===== MAIN CONTENT ===== -->
+  <main class="shop-main">
+
+    <!-- Toolbar -->
+    <div class="shop-toolbar">
+      <div class="toolbar-left">
+        <button class="filter-toggle-btn" (click)="toggleSidebar()">
+          <i class="fas fa-sliders-h"></i>
+          Filtres
+          @if (hasActiveFilters()) {
+            <span class="filter-count-badge">{{ activeFilterCount() }}</span>
+          }
+        </button>
+        <span class="results-count">
+          <strong>{{ filteredProducts().length }}</strong>
+          produit{{ filteredProducts().length > 1 ? 's' : '' }} trouvé{{ filteredProducts().length > 1 ? 's' : '' }}
+        </span>
+      </div>
+      <div class="toolbar-right">
+        <div class="view-toggle">
+          <button class="view-btn" [class.active]="viewMode() === 'grid'"
+            (click)="setView('grid')" aria-label="Vue grille">
+            <i class="fas fa-th"></i>
+          </button>
+          <button class="view-btn" [class.active]="viewMode() === 'list'"
+            (click)="setView('list')" aria-label="Vue liste">
+            <i class="fas fa-list"></i>
+          </button>
+        </div>
+        <select class="form-control sort-select" [(ngModel)]="sortBy" (change)="applySort()">
+          <option value="default">Trier par défaut</option>
+          <option value="price-asc">Prix : Croissant</option>
+          <option value="price-desc">Prix : Décroissant</option>
+          <option value="rating">Mieux notés</option>
+          <option value="newest">Nouveautés</option>
+          <option value="popular">Plus populaires</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Search Results Info -->
+    @if (searchQuery()) {
+      <div class="search-info">
+        <i class="fas fa-search"></i>
+        Résultats pour "<strong>{{ searchQuery() }}</strong>"
+        <button (click)="clearSearch()" class="clear-search-btn">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+    }
+
+    <!-- Products Grid -->
+    @if (filteredProducts().length > 0) {
+      <div class="product-grid" [class.list-view]="viewMode() === 'list'">
+        @for (product of paginatedProducts(); track product.id) {
+          <app-product-card [product]="product"></app-product-card>
+        }
+      </div>
+
+      <!-- Pagination -->
+      @if (totalPages() > 1) {
+        <div class="pagination">
+          <button class="page-btn" [disabled]="currentPage() === 1" (click)="goToPage(currentPage() - 1)">
+            <i class="fas fa-chevron-left"></i>
+          </button>
+          @for (page of pageNumbers(); track page) {
+            <button
+              class="page-btn"
+              [class.active]="currentPage() === page"
+              (click)="goToPage(page)"
+            >{{ page }}</button>
+          }
+          <button class="page-btn" [disabled]="currentPage() === totalPages()" (click)="goToPage(currentPage() + 1)">
+            <i class="fas fa-chevron-right"></i>
+          </button>
+        </div>
+      }
+
+    } @else {
+      <div class="no-results">
+        <i class="fas fa-search"></i>
+        <h3>Aucun produit trouvé</h3>
+        <p>Essayez de modifier vos filtres ou votre recherche.</p>
+        <button class="btn btn-primary" (click)="clearAllFilters()">Réinitialiser les filtres</button>
+      </div>
+    }
+  </main>
+</div>

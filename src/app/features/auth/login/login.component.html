@@ -1,0 +1,47 @@
+<div class="auth-layout section-padding">
+  <div class="container auth-container">
+    <div class="auth-card">
+      <div class="auth-header">
+        <h1>Bon retour !</h1>
+        <p>Connectez-vous pour accéder à votre compte ADB Services</p>
+      </div>
+
+      <form class="auth-form" (submit)="onSubmit($event)">
+        @if (error()) {
+          <div class="auth-error">
+            <i class="fas fa-exclamation-circle"></i> {{ error() }}
+          </div>
+        }
+
+        <div class="form-group">
+          <label class="form-label">Email *</label>
+          <input type="email" class="form-control" [(ngModel)]="email" name="email" required placeholder="votre@email.com">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Mot de passe *</label>
+          <input type="password" class="form-control" [(ngModel)]="password" name="password" required placeholder="••••••••">
+        </div>
+
+        <div class="auth-actions">
+          <label class="remember-me">
+            <input type="checkbox"> Se souvenir de moi
+          </label>
+          <a href="#" class="forgot-password">Mot de passe oublié ?</a>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block btn-lg" [disabled]="isSubmitting()">
+          @if (isSubmitting()) {
+            <i class="fas fa-spinner fa-spin"></i> Connexion...
+          } @else {
+            Se connecter
+          }
+        </button>
+      </form>
+
+      <div class="auth-footer">
+        Nouveau client ? <a routerLink="/inscription">Créer un compte</a>
+      </div>
+    </div>
+  </div>
+</div>

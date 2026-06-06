@@ -1,0 +1,322 @@
+<!-- ===================== HERO CAROUSEL ===================== -->
+<section class="hero-section">
+  @for (slide of heroSlides; track slide.id; let i = $index) {
+    <div class="hero-slide" [class.active]="currentSlide() === i"
+      [style.background-image]="'url(' + slide.bg + ')'">
+      <div class="hero-overlay"></div>
+      <div class="container hero-content">
+        <div class="hero-text">
+          <span class="hero-tag">{{ slide.tag }}</span>
+          <h1 class="hero-title">{{ slide.title }}</h1>
+          <p class="hero-subtitle">{{ slide.subtitle }}</p>
+          <div class="hero-ctas">
+            <a [routerLink]="slide.link" class="btn btn-primary btn-lg">
+              {{ slide.cta }}
+              <i class="fas fa-arrow-right"></i>
+            </a>
+            <a routerLink="/boutique" class="btn-ghost">Voir toute la boutique</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Hero Controls -->
+  <div class="hero-controls">
+    <button class="hero-nav prev" (click)="prevSlide()"><i class="fas fa-chevron-left"></i></button>
+    <div class="hero-dots">
+      @for (slide of heroSlides; track slide.id; let i = $index) {
+        <button class="hero-dot" [class.active]="currentSlide() === i" (click)="goToSlide(i)"></button>
+      }
+    </div>
+    <button class="hero-nav next" (click)="nextSlide()"><i class="fas fa-chevron-right"></i></button>
+  </div>
+</section>
+
+<!-- ===================== TRUST BAR ===================== -->
+<section class="trust-section">
+  <div class="container trust-grid">
+    <div class="trust-item">
+      <div class="trust-icon"><i class="fas fa-truck-fast"></i></div>
+      <div class="trust-info">
+        <strong>Livraison 24-48h</strong>
+        <span>Abidjan et toute la CI</span>
+      </div>
+    </div>
+    <div class="trust-item">
+      <div class="trust-icon"><i class="fas fa-leaf"></i></div>
+      <div class="trust-info">
+        <strong>100% Naturel</strong>
+        <span>Ingrédients authentiques</span>
+      </div>
+    </div>
+    <div class="trust-item">
+      <div class="trust-icon"><i class="fab fa-whatsapp"></i></div>
+      <div class="trust-info">
+        <strong>Support WhatsApp</strong>
+        <span>Réponse en moins d'1h</span>
+      </div>
+    </div>
+    <div class="trust-item">
+      <div class="trust-icon"><i class="fas fa-rotate-left"></i></div>
+      <div class="trust-info">
+        <strong>Retours Faciles</strong>
+        <span>7 jours pour changer d'avis</span>
+      </div>
+    </div>
+    <div class="trust-item">
+      <div class="trust-icon"><i class="fas fa-shield-halved"></i></div>
+      <div class="trust-info">
+        <strong>Paiement Sécurisé</strong>
+        <span>Mobile Money & Wave</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== CATEGORIES ===================== -->
+<section class="categories-section section-padding bg-light">
+  <div class="container">
+    <div class="section-title">
+      <span class="overline">Nos gammes</span>
+      <h2>Explorez nos catégories</h2>
+      <div class="underline-gold"></div>
+    </div>
+
+    <div class="categories-grid">
+      @for (cat of categories; track cat.id) {
+        <a [routerLink]="['/boutique']" [queryParams]="{categorie: cat.id}" class="category-card">
+          <div class="category-img-wrap">
+            <img [src]="cat.image" [alt]="cat.name" loading="lazy">
+            <div class="category-overlay"></div>
+          </div>
+          <div class="category-info">
+            <span class="category-icon">{{ cat.icon }}</span>
+            <h3>{{ cat.name }}</h3>
+            <span class="category-count">{{ cat.count }} produits</span>
+          </div>
+        </a>
+      }
+    </div>
+  </div>
+</section>
+
+<!-- ===================== FEATURED PRODUCTS ===================== -->
+<section class="section-padding">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-title" style="text-align:left; margin-bottom:0">
+        <span class="overline">Sélection du moment</span>
+        <h2>Nos produits vedettes</h2>
+      </div>
+      <a routerLink="/boutique" class="btn btn-outline-primary">
+        Voir tout <i class="fas fa-arrow-right"></i>
+      </a>
+    </div>
+
+    <!-- Tabs -->
+    <div class="product-tabs">
+      <button class="tab-btn" [class.active]="activeTab() === 'featured'" (click)="setTab('featured')">
+        <i class="fas fa-star"></i> Best-sellers
+      </button>
+      <button class="tab-btn" [class.active]="activeTab() === 'new'" (click)="setTab('new')">
+        <i class="fas fa-sparkles"></i> Nouveautés
+      </button>
+      <button class="tab-btn" [class.active]="activeTab() === 'promo'" (click)="setTab('promo')">
+        <i class="fas fa-tag"></i> Promotions
+      </button>
+    </div>
+
+    <div class="product-grid" style="margin-top: 1.5rem;">
+      @for (product of displayedProducts(); track product.id) {
+        <app-product-card [product]="product"></app-product-card>
+      }
+    </div>
+  </div>
+</section>
+
+<!-- ===================== MOYAH BANNER ===================== -->
+<section class="moyah-banner">
+  <div class="container moyah-inner">
+    <div class="moyah-content">
+      <span class="moyah-overline">Marque partenaire exclusive</span>
+      <h2>Découvrez la gamme <em>MOYAH</em></h2>
+      <p>Née à Abidjan, MOYAH est la marque de cosmétiques africains qui révolutionne la beauté en Côte d'Ivoire.
+        Des formules naturelles, des ingrédients soigneusement sélectionnés, des résultats prouvés.</p>
+      <ul class="moyah-highlights">
+        <li><i class="fas fa-check-circle"></i> Formulé avec des extraits africains authentiques</li>
+        <li><i class="fas fa-check-circle"></i> Testé dermatologiquement</li>
+        <li><i class="fas fa-check-circle"></i> Sans parabènes, sans sulfates</li>
+        <li><i class="fas fa-check-circle"></i> Fabriqué localement en Afrique</li>
+      </ul>
+      <a [routerLink]="['/boutique']" [queryParams]="{brand: 'MOYAH'}" class="btn btn-primary btn-lg">
+        Explorer la gamme MOYAH <i class="fas fa-arrow-right"></i>
+      </a>
+    </div>
+    <div class="moyah-image-grid">
+      @for (img of moyahImages; track $index) {
+        <div class="moyah-img-wrap">
+          <img [src]="img" alt="Produit MOYAH" loading="lazy">
+        </div>
+      }
+    </div>
+  </div>
+</section>
+
+<!-- ===================== STATS ===================== -->
+<section class="stats-section section-padding">
+  <div class="container stats-grid">
+    @for (stat of stats; track stat.label) {
+      <div class="stat-item">
+        <div class="stat-number">{{ stat.number }}</div>
+        <div class="stat-label">{{ stat.label }}</div>
+      </div>
+    }
+  </div>
+</section>
+
+<!-- ===================== PROMO BANNERS ===================== -->
+<section class="section-padding" style="padding-top: 0;">
+  <div class="container promo-banners-grid">
+    <div class="promo-banner promo-banner-1">
+      <div class="promo-banner-content">
+        <span class="promo-badge">-20%</span>
+        <h3>Savons Gommants<br>MOYAH</h3>
+        <p>Révélez l'éclat naturel de votre peau</p>
+        <a [routerLink]="['/boutique']" [queryParams]="{categorie: 'savons', badge: 'promo'}" class="btn btn-primary">
+          Profiter de l'offre
+        </a>
+      </div>
+    </div>
+    <div class="promo-banner promo-banner-2">
+      <div class="promo-banner-content">
+        <span class="promo-badge new">Nouveau</span>
+        <h3>Sérum Éclat<br>Vitamine C</h3>
+        <p>Teint lumineux garanti en 4 semaines</p>
+        <a [routerLink]="['/produit', 'serum-eclat-vitamine-c-moyah']" class="btn btn-dark">
+          Découvrir
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== ALL PRODUCTS ===================== -->
+<section class="section-padding" style="background: var(--bg-light)">
+  <div class="container">
+    <div class="section-title">
+      <span class="overline">Notre catalogue</span>
+      <h2>Tous nos produits</h2>
+      <div class="underline-gold"></div>
+    </div>
+    <div class="product-grid">
+      @for (product of allFeaturedProducts.slice(0, 8); track product.id) {
+        <app-product-card [product]="product"></app-product-card>
+      }
+    </div>
+    <div style="text-align:center; margin-top: 2.5rem;">
+      <a routerLink="/boutique" class="btn btn-dark btn-lg">
+        <i class="fas fa-store"></i>
+        Voir tous les produits
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== TESTIMONIALS ===================== -->
+<section class="testimonials-section section-padding">
+  <div class="container">
+    <div class="section-title">
+      <span class="overline">Ils nous font confiance</span>
+      <h2>Avis de nos clientes</h2>
+      <div class="underline-gold"></div>
+    </div>
+
+    <div class="testimonials-grid">
+      @for (testimonial of testimonials; track testimonial.id) {
+        <div class="testimonial-card">
+          <div class="testimonial-stars">
+            @for (i of [1,2,3,4,5]; track i) {
+              <i class="fas fa-star" [style.color]="i <= testimonial.rating ? '#FFC107' : '#E5E5E5'"></i>
+            }
+          </div>
+          <p class="testimonial-text">"{{ testimonial.comment }}"</p>
+          <div class="testimonial-footer">
+            <img [src]="testimonial.avatar" [alt]="testimonial.name" class="testimonial-avatar">
+            <div>
+              <strong class="testimonial-name">{{ testimonial.name }}</strong>
+              <span class="testimonial-city">{{ testimonial.city }}</span>
+              <span class="testimonial-product">{{ testimonial.product }}</span>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+</section>
+
+<!-- ===================== BLOG SECTION ===================== -->
+<section class="section-padding">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-title" style="text-align:left; margin-bottom:0">
+        <span class="overline">Conseils & Tendances</span>
+        <h2>Blog Beauté</h2>
+      </div>
+      <a routerLink="/blog" class="btn btn-outline-primary">
+        Tous les articles <i class="fas fa-arrow-right"></i>
+      </a>
+    </div>
+
+    <div class="blog-grid">
+      @for (post of blogPosts; track post.id) {
+        <article class="blog-card">
+          <a [routerLink]="['/blog', post.slug]" class="blog-img-wrap">
+            <img [src]="post.image" [alt]="post.title" loading="lazy">
+            <span class="blog-category-badge">{{ post.category }}</span>
+          </a>
+          <div class="blog-card-body">
+            <div class="blog-meta">
+              <span><i class="far fa-calendar"></i> {{ post.date }}</span>
+              <span><i class="far fa-clock"></i> {{ post.readTime }}</span>
+            </div>
+            <h3 class="blog-title">
+              <a [routerLink]="['/blog', post.slug]">{{ post.title }}</a>
+            </h3>
+            <p class="blog-excerpt">{{ post.excerpt }}</p>
+            <a [routerLink]="['/blog', post.slug]" class="blog-read-more">
+              Lire l'article <i class="fas fa-arrow-right"></i>
+            </a>
+          </div>
+        </article>
+      }
+    </div>
+  </div>
+</section>
+
+<!-- ===================== WHATSAPP CTA ===================== -->
+<section class="whatsapp-cta">
+  <div class="container whatsapp-inner">
+    <div class="whatsapp-icon">
+      <i class="fab fa-whatsapp"></i>
+    </div>
+    <div class="whatsapp-content">
+      <h2>Commandez aussi sur WhatsApp</h2>
+      <p>Une question ? Un conseil beauté ? Notre équipe est disponible 7j/7 pour vous aider à choisir
+        les produits qui vous correspondent.</p>
+    </div>
+    <a
+      href="https://wa.me/2252700000000?text=Bonjour%20ADB%20Services%20!%20Je%20souhaite%20commander."
+      target="_blank"
+      class="btn btn-whatsapp btn-lg"
+    >
+      <i class="fab fa-whatsapp"></i>
+      Commander sur WhatsApp
+    </a>
+  </div>
+</section>
+
+<!-- Floating WhatsApp Button -->
+<a href="https://wa.me/2252700000000" target="_blank" class="floating-whatsapp" aria-label="Contacter via WhatsApp">
+  <i class="fab fa-whatsapp"></i>
+</a>

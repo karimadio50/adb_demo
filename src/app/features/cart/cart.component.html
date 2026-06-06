@@ -1,0 +1,170 @@
+<div class="breadcrumb-bar">
+  <div class="container">
+    <nav class="breadcrumb">
+      <a routerLink="/">Accueil</a>
+      <i class="fas fa-chevron-right"></i>
+      <span class="current">Mon Panier</span>
+    </nav>
+  </div>
+</div>
+
+<div class="container cart-layout section-padding">
+
+  @if (cart.getItems().length === 0) {
+    <!-- Empty Cart -->
+    <div class="empty-cart">
+      <div class="empty-cart-icon">
+        <i class="fas fa-shopping-bag"></i>
+      </div>
+      <h2>Votre panier est vide</h2>
+      <p>Découvrez nos produits et ajoutez vos favoris dans votre panier.</p>
+      <a routerLink="/boutique" class="btn btn-primary btn-lg">
+        <i class="fas fa-store"></i>
+        Découvrir la boutique
+      </a>
+    </div>
+
+  } @else {
+    <!-- Cart Items -->
+    <div class="cart-items-col">
+      <div class="cart-header">
+        <h1>Mon Panier</h1>
+        <span class="cart-count">{{ cart.itemCount() }} article{{ cart.itemCount() > 1 ? 's' : '' }}</span>
+        <button class="clear-cart-btn" (click)="clearCart()">
+          <i class="fas fa-trash"></i> Vider le panier
+        </button>
+      </div>
+
+      <div class="cart-items-list">
+        @for (item of cart.getItems(); track item.product.id) {
+          <div class="cart-item">
+            <a [routerLink]="['/produit', item.product.slug]" class="cart-item-img">
+              <img [src]="item.product.images[0]" [alt]="item.product.name">
+            </a>
+
+            <div class="cart-item-details">
+              <div class="cart-item-brand">{{ item.product.brand }}</div>
+              <a [routerLink]="['/produit', item.product.slug]" class="cart-item-name">
+                {{ item.product.name }}
+              </a>
+              @if (item.selectedVariant) {
+                <span class="cart-item-variant">{{ item.selectedVariant }}</span>
+              }
+              <div class="cart-item-price-mobile">
+                {{ (item.unitPrice * item.quantity) | fcfa }}
+              </div>
+            </div>
+
+            <div class="cart-item-qty">
+              <button class="qty-btn" (click)="decrease(item.product.id)" [disabled]="item.quantity <= 1">
+                <i class="fas fa-minus"></i>
+              </button>
+              <span>{{ item.quantity }}</span>
+              <button class="qty-btn" (click)="increase(item.product.id)"
+                [disabled]="item.quantity >= item.product.stock">
+                <i class="fas fa-plus"></i>
+              </button>
+            </div>
+
+            <div class="cart-item-subtotal">
+              {{ (item.unitPrice * item.quantity) | fcfa }}
+            </div>
+
+            <button class="cart-item-remove" (click)="remove(item.product.id)" title="Supprimer">
+              <i class="fas fa-times"></i>
+            </button>
+          </div>
+        }
+      </div>
+
+      <!-- Continue Shopping -->
+      <a routerLink="/boutique" class="continue-shopping-link">
+        <i class="fas fa-arrow-left"></i> Continuer les achats
+      </a>
+    </div>
+
+    <!-- Cart Summary -->
+    <div class="cart-summary">
+      <div class="summary-card">
+        <h3>Résumé de la commande</h3>
+
+        <div class="summary-row">
+          <span>Sous-total</span>
+          <span>{{ cart.subtotal() | fcfa }}</span>
+        </div>
+
+        <!-- Promo Code -->
+        @if (!appliedPromo()) {
+          <div class="promo-section">
+            <div class="promo-input-row">
+              <input
+                type="text"
+                class="form-control"
+                placeholder="Code promo"
+                [(ngModel)]="promoCode"
+                (keyup.enter)="applyPromo()"
+              >
+              <button class="btn btn-outline btn-sm" (click)="applyPromo()">Appliquer</button>
+            </div>
+            @if (promoError()) {
+              <p class="promo-error"><i class="fas fa-times-circle"></i> {{ promoError() }}</p>
+            }
+          </div>
+        } @else {
+          <div class="promo-applied">
+            <i class="fas fa-tag"></i>
+            Code <strong>{{ appliedPromo()!.code }}</strong> — -{{ appliedPromo()!.discount }}%
+            <button class="remove-promo-btn" (click)="removePromo()"><i class="fas fa-times"></i></button>
+          </div>
+          <div class="summary-row discount-row">
+            <span>Réduction</span>
+            <span class="discount-amount">-{{ cart.discount() | fcfa }}</span>
+          </div>
+        }
+
+        <!-- Shipping -->
+        <div class="summary-row">
+          <span>Livraison (Abidjan)</span>
+          <span>{{ shippingCost | fcfa }}</span>
+        </div>
+
+        @if (cart.subtotal() >= 25000) {
+          <div class="free-shipping-notice">
+            <i class="fas fa-truck"></i>
+            Livraison gratuite appliquée !
+          </div>
+        } @else {
+          <div class="shipping-progress">
+            <div class="shipping-progress-text">
+              Plus que {{ (25000 - cart.subtotal()) | fcfa }} pour la livraison gratuite
+            </div>
+            <div class="shipping-progress-bar">
+              <div class="shipping-progress-fill"
+                [style.width]="(cart.subtotal() / 25000 * 100) + '%'"></div>
+            </div>
+          </div>
+        }
+
+        <div class="summary-total-row">
+          <span>Total</span>
+          <strong>{{ totalWithShipping() | fcfa }}</strong>
+        </div>
+
+        <a routerLink="/commande" class="btn btn-primary btn-lg btn-block checkout-btn">
+          <i class="fas fa-lock"></i>
+          Passer la commande
+        </a>
+
+        <div class="payment-methods-hint">
+          <span>Paiement sécurisé :</span>
+          <div class="payment-badges-mini">
+            <span class="pb orange">OM</span>
+            <span class="pb mtn">MTN</span>
+            <span class="pb wave">Wave</span>
+            <span class="pb moov">Moov</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+</div>

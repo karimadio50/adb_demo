@@ -1,0 +1,114 @@
+<div class="confirmation-page section-padding">
+  <div class="container confirmation-container">
+    <div class="success-icon-wrap">
+      <i class="fas fa-check-circle success-icon"></i>
+    </div>
+
+    <h1 class="confirmation-title">Merci pour votre commande !</h1>
+    <p class="confirmation-subtitle">
+      Votre commande <strong>#{{ order()?.orderNumber }}</strong> a été enregistrée avec succès.
+    </p>
+
+    @if (order()) {
+      <div class="order-details-card">
+        <div class="order-header-info">
+          <div>
+            <span class="info-label">Date</span>
+            <strong>{{ order()!.createdAt | date:'dd/MM/yyyy HH:mm' }}</strong>
+          </div>
+          <div>
+            <span class="info-label">Statut</span>
+            <span class="status-badge" [class]="'status-' + order()!.status">
+              {{ getStatusLabel(order()!.status) }}
+            </span>
+          </div>
+          <div>
+            <span class="info-label">Méthode de paiement</span>
+            <strong>{{ getPaymentMethodLabel(order()!.paymentMethod) }}</strong>
+          </div>
+          <div>
+            <span class="info-label">Total</span>
+            <strong class="total-amount">{{ order()!.total | fcfa }}</strong>
+          </div>
+        </div>
+
+        <div class="order-grid">
+          <div class="order-col">
+            <h3><i class="fas fa-map-marker-alt"></i> Adresse de livraison</h3>
+            <p class="address-text">
+              <strong>{{ order()!.shippingAddress.firstName }} {{ order()!.shippingAddress.lastName }}</strong><br>
+              {{ order()!.shippingAddress.address }}<br>
+              {{ order()!.shippingAddress.zone }}, {{ order()!.shippingAddress.city }}<br>
+              {{ order()!.shippingAddress.country }}<br>
+              <br>
+              <i class="fas fa-phone"></i> {{ order()!.shippingAddress.phone }}<br>
+              <i class="fas fa-envelope"></i> {{ order()!.shippingAddress.email }}
+            </p>
+          </div>
+
+          <div class="order-col">
+            <h3><i class="fas fa-box"></i> Articles commandés</h3>
+            <div class="order-items-list">
+              @for (item of order()!.items; track item.productId) {
+                <div class="order-item">
+                  <div class="item-qty">{{ item.quantity }}x</div>
+                  <div class="item-name">
+                    {{ item.productName }}
+                    @if (item.variant) {
+                      <span class="item-variant">({{ item.variant }})</span>
+                    }
+                  </div>
+                  <div class="item-price">{{ (item.unitPrice * item.quantity) | fcfa }}</div>
+                </div>
+              }
+            </div>
+
+            <div class="order-summary-totals">
+              <div class="summary-line"><span>Sous-total</span> <span>{{ order()!.subtotal | fcfa }}</span></div>
+              @if (order()!.discount > 0) {
+                <div class="summary-line discount"><span>Réduction</span> <span>-{{ order()!.discount | fcfa }}</span></div>
+              }
+              <div class="summary-line"><span>Livraison</span> <span>{{ order()!.shippingCost | fcfa }}</span></div>
+              <div class="summary-line total"><span>Total payé</span> <span>{{ order()!.total | fcfa }}</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="next-steps-card">
+        <h3>Prochaines étapes</h3>
+        <ul class="steps-list">
+          <li>
+            <div class="step-icon"><i class="fas fa-envelope-open-text"></i></div>
+            <div class="step-text">
+              <strong>Confirmation par email</strong>
+              <p>Un récapitulatif a été envoyé à {{ order()!.shippingAddress.email }}.</p>
+            </div>
+          </li>
+          @if (order()!.paymentMethod !== 'cash-on-delivery') {
+            <li>
+              <div class="step-icon"><i class="fas fa-mobile-alt"></i></div>
+              <div class="step-text">
+                <strong>Paiement Mobile Money</strong>
+                <p>Vous allez recevoir une notification sur votre téléphone pour valider le paiement.</p>
+              </div>
+            </li>
+          }
+          <li>
+            <div class="step-icon"><i class="fab fa-whatsapp"></i></div>
+            <div class="step-text">
+              <strong>Suivi WhatsApp</strong>
+              <p>Notre équipe vous contactera sur WhatsApp pour confirmer l'heure de livraison.</p>
+            </div>
+          </li>
+        </ul>
+      </div>
+    }
+
+    <div class="action-buttons">
+      <a routerLink="/boutique" class="btn btn-outline-primary">Retour à la boutique</a>
+      <a routerLink="/compte/commandes" class="btn btn-primary">Suivre ma commande</a>
+    </div>
+
+  </div>
+</div>

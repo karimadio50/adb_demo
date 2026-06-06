@@ -1,0 +1,166 @@
+<div class="checkout-page">
+  <!-- Progress Steps -->
+  <div class="checkout-progress-bar">
+    <div class="container checkout-steps">
+      <div class="checkout-step" [class.active]="currentStep() === 'livraison'" [class.done]="currentStep() !== 'livraison'">
+        <div class="step-circle">
+          @if (currentStep() !== 'livraison') { <i class="fas fa-check"></i> } @else { <span>1</span> }
+        </div>
+        <span class="step-label">Livraison</span>
+      </div>
+      <div class="step-connector" [class.done]="currentStep() !== 'livraison'"></div>
+      <div class="checkout-step" [class.active]="currentStep() === 'paiement'" [class.done]="currentStep() === 'confirmation'">
+        <div class="step-circle"><span>2</span></div>
+        <span class="step-label">Paiement</span>
+      </div>
+      <div class="step-connector" [class.done]="currentStep() === 'confirmation'"></div>
+      <div class="checkout-step" [class.active]="currentStep() === 'confirmation'">
+        <div class="step-circle"><span>3</span></div>
+        <span class="step-label">Confirmation</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="container checkout-layout section-padding">
+
+    <!-- ===== STEP 1: LIVRAISON ===== -->
+    @if (currentStep() === 'livraison') {
+      <div class="checkout-form-col">
+        <h2 class="step-title">
+          <i class="fas fa-map-marker-alt"></i>
+          Adresse de livraison
+        </h2>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">Prénom *</label>
+            <input type="text" class="form-control" [(ngModel)]="address.firstName" placeholder="Votre prénom">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Nom *</label>
+            <input type="text" class="form-control" [(ngModel)]="address.lastName" placeholder="Votre nom">
+          </div>
+          <div class="form-group full-width">
+            <label class="form-label">Email *</label>
+            <input type="email" class="form-control" [(ngModel)]="address.email" placeholder="votre@email.com">
+          </div>
+          <div class="form-group full-width">
+            <label class="form-label">Téléphone / WhatsApp *</label>
+            <input type="tel" class="form-control" [(ngModel)]="address.phone" placeholder="+225 07 00 00 00 00">
+          </div>
+          <div class="form-group full-width">
+            <label class="form-label">Adresse complète *</label>
+            <input type="text" class="form-control" [(ngModel)]="address.address" placeholder="Numéro, rue, quartier">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Ville</label>
+            <input type="text" class="form-control" [(ngModel)]="address.city" value="Abidjan" readonly>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Commune *</label>
+            <select class="form-control" [(ngModel)]="address.zone">
+              <option value="">Sélectionner</option>
+              @for (d of districts; track d) {
+                <option [value]="d">{{ d }}</option>
+              }
+            </select>
+          </div>
+          <div class="form-group full-width">
+            <label class="form-label">Instructions de livraison (optionnel)</label>
+            <textarea class="form-control" rows="2" [(ngModel)]="address.instructions"
+              placeholder="Bâtiment, étage, point de repère..."></textarea>
+          </div>
+        </div>
+
+        <button class="btn btn-primary btn-lg next-btn" (click)="submitAddress()" [disabled]="!addressValid()">
+          Continuer vers le paiement <i class="fas fa-arrow-right"></i>
+        </button>
+      </div>
+
+      <div class="checkout-summary-col">
+        <ng-container *ngTemplateOutlet="orderSummary"></ng-container>
+      </div>
+    }
+
+    <!-- ===== STEP 2: PAIEMENT ===== -->
+    @if (currentStep() === 'paiement') {
+      <div class="checkout-form-col">
+        <button class="back-btn" (click)="goToStep('livraison')">
+          <i class="fas fa-arrow-left"></i> Retour à la livraison
+        </button>
+
+        <h2 class="step-title">
+          <i class="fas fa-credit-card"></i>
+          Mode de paiement
+        </h2>
+
+        <div class="payment-methods-list">
+          @for (method of paymentMethods; track method.id) {
+            <label class="payment-method-card" [class.selected]="selectedPayment() === method.id">
+              <input type="radio" name="payment" [value]="method.id"
+                [checked]="selectedPayment() === method.id"
+                (change)="selectedPayment.set(method.id)">
+              <i [class]="method.icon" [style.color]="method.color"></i>
+              <span>{{ method.label }}</span>
+              @if (selectedPayment() === method.id) {
+                <i class="fas fa-check-circle payment-check"></i>
+              }
+            </label>
+          }
+        </div>
+
+        @if (selectedPayment() !== 'cash-on-delivery') {
+          <div class="payment-instruction">
+            <i class="fas fa-info-circle"></i>
+            <p>Après confirmation, vous recevrez un numéro de paiement par SMS et WhatsApp pour finaliser votre transaction.</p>
+          </div>
+        }
+
+        <button
+          class="btn btn-primary btn-lg next-btn"
+          (click)="placeOrder()"
+          [disabled]="isProcessing()"
+        >
+          @if (isProcessing()) {
+            <i class="fas fa-spinner fa-spin"></i> Traitement en cours...
+          } @else {
+            <i class="fas fa-lock"></i> Confirmer la commande — {{ total | fcfa }}
+          }
+        </button>
+      </div>
+
+      <div class="checkout-summary-col">
+        <ng-container *ngTemplateOutlet="orderSummary"></ng-container>
+      </div>
+    }
+
+    <!-- ===== ORDER SUMMARY TEMPLATE ===== -->
+    <ng-template #orderSummary>
+      <div class="checkout-summary-card">
+        <h3>Récapitulatif</h3>
+        <div class="summary-items">
+          @for (item of cart.getItems(); track item.product.id) {
+            <div class="summary-item">
+              <div class="summary-item-img">
+                <img [src]="item.product.images[0]" [alt]="item.product.name">
+                <span class="summary-item-qty">{{ item.quantity }}</span>
+              </div>
+              <div class="summary-item-name">{{ item.product.name }}</div>
+              <div class="summary-item-price">{{ (item.unitPrice * item.quantity) | fcfa }}</div>
+            </div>
+          }
+        </div>
+
+        <div class="summary-totals">
+          <div class="summary-row"><span>Sous-total</span><span>{{ subtotal | fcfa }}</span></div>
+          @if (discount > 0) {
+            <div class="summary-row"><span>Réduction</span><span style="color:#059669">-{{ discount | fcfa }}</span></div>
+          }
+          <div class="summary-row"><span>Livraison</span><span>{{ shippingCost | fcfa }}</span></div>
+          <div class="summary-total"><span>Total</span><strong>{{ total | fcfa }}</strong></div>
+        </div>
+      </div>
+    </ng-template>
+
+  </div>
+</div>

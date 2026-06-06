@@ -1,0 +1,269 @@
+<div class="admin-layout">
+  <!-- Admin Sidebar -->
+  <aside class="admin-sidebar" [class.open]="sidebarOpen()">
+    <div class="admin-sidebar-header">
+      <div class="admin-logo">ADB Admin</div>
+      <button class="admin-close-btn" (click)="closeSidebar()">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+    
+    <nav class="admin-nav">
+      <button class="admin-nav-item" [class.active]="activeTab() === 'dashboard'" (click)="setTab('dashboard')">
+        <i class="fas fa-chart-line"></i> Dashboard
+      </button>
+      <button class="admin-nav-item" [class.active]="activeTab() === 'orders'" (click)="setTab('orders')">
+        <i class="fas fa-shopping-cart"></i> Commandes
+        <span class="badge badge-warning">{{ pendingOrdersCount() }}</span>
+      </button>
+      <button class="admin-nav-item" [class.active]="activeTab() === 'products'" (click)="setTab('products')">
+        <i class="fas fa-box-open"></i> Produits
+      </button>
+      <button class="admin-nav-item" [class.active]="activeTab() === 'customers'" (click)="setTab('customers')">
+        <i class="fas fa-users"></i> Clients
+      </button>
+      
+      <div class="admin-nav-divider"></div>
+      
+      <a routerLink="/" class="admin-nav-item">
+        <i class="fas fa-external-link-alt"></i> Voir le site
+      </a>
+      <button class="admin-nav-item text-danger" (click)="logout()">
+        <i class="fas fa-sign-out-alt"></i> Déconnexion
+      </button>
+    </nav>
+  </aside>
+
+  <!-- Admin Main Content -->
+  <main class="admin-main">
+    <header class="admin-header">
+      <button class="admin-menu-btn" (click)="toggleSidebar()">
+        <i class="fas fa-bars"></i>
+      </button>
+      <h2>
+        @if (activeTab() === 'dashboard') { Vue d'ensemble }
+        @if (activeTab() === 'orders') { Gestion des commandes }
+        @if (activeTab() === 'products') { Catalogue produits }
+        @if (activeTab() === 'customers') { Base clients }
+      </h2>
+      
+      <div class="admin-user-menu">
+        <i class="fas fa-user-circle"></i>
+        <span>Admin</span>
+      </div>
+    </header>
+
+    <div class="admin-content-pad">
+      
+      <!-- DASHBOARD -->
+      @if (activeTab() === 'dashboard') {
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon bg-primary-light"><i class="fas fa-shopping-bag text-primary"></i></div>
+            <div class="stat-details">
+              <span class="stat-title">Ventes Totales</span>
+              <strong class="stat-val">{{ totalRevenue() | fcfa }}</strong>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon bg-success-light"><i class="fas fa-box text-success"></i></div>
+            <div class="stat-details">
+              <span class="stat-title">Commandes</span>
+              <strong class="stat-val">{{ allOrders().length }}</strong>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon bg-warning-light"><i class="fas fa-clock text-warning"></i></div>
+            <div class="stat-details">
+              <span class="stat-title">En attente</span>
+              <strong class="stat-val">{{ pendingOrdersCount() }}</strong>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon bg-info-light"><i class="fas fa-users text-info"></i></div>
+            <div class="stat-details">
+              <span class="stat-title">Clients</span>
+              <strong class="stat-val">124</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="dashboard-sections">
+          <div class="admin-panel">
+            <div class="panel-header">
+              <h3>Dernières commandes</h3>
+              <button class="btn btn-outline btn-sm" (click)="setTab('orders')">Voir tout</button>
+            </div>
+            <div class="table-responsive">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Commande</th>
+                    <th>Client</th>
+                    <th>Date</th>
+                    <th>Statut</th>
+                    <th>Total</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (order of allOrders().slice(0, 5); track order.id) {
+                    <tr>
+                      <td><strong>#{{ order.orderNumber }}</strong></td>
+                      <td>{{ order.shippingAddress.firstName }} {{ order.shippingAddress.lastName }}</td>
+                      <td>{{ order.createdAt | date:'dd/MM HH:mm' }}</td>
+                      <td>
+                        <span class="status-badge" [class]="'status-' + order.status">
+                          {{ getStatusLabel(order.status) }}
+                        </span>
+                      </td>
+                      <td><strong>{{ order.total | fcfa }}</strong></td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      }
+
+      <!-- ORDERS -->
+      @if (activeTab() === 'orders') {
+        <div class="admin-panel">
+          <div class="panel-header">
+            <div class="search-box">
+              <i class="fas fa-search"></i>
+              <input type="text" class="form-control" placeholder="Rechercher une commande...">
+            </div>
+            <select class="form-control" style="width: 200px;">
+              <option value="">Tous les statuts</option>
+              <option value="pending">En attente</option>
+              <option value="processing">En préparation</option>
+              <option value="shipped">Expédiée</option>
+              <option value="delivered">Livrée</option>
+            </select>
+          </div>
+          
+          <div class="table-responsive">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>N° Commande</th>
+                  <th>Date</th>
+                  <th>Client</th>
+                  <th>Paiement</th>
+                  <th>Statut</th>
+                  <th>Total</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (order of allOrders(); track order.id) {
+                  <tr>
+                    <td><strong>#{{ order.orderNumber }}</strong></td>
+                    <td>{{ order.createdAt | date:'dd/MM/yyyy HH:mm' }}</td>
+                    <td>
+                      {{ order.shippingAddress.firstName }} {{ order.shippingAddress.lastName }}<br>
+                      <span class="text-xs text-muted">{{ order.shippingAddress.phone }}</span>
+                    </td>
+                    <td>
+                      <span class="payment-badge">{{ getPaymentLabel(order.paymentMethod) }}</span>
+                    </td>
+                    <td>
+                      <select class="form-control form-control-sm" 
+                        [class]="'status-select status-' + order.status"
+                        [ngModel]="order.status" 
+                        (ngModelChange)="updateOrderStatus(order.id, $event)">
+                        <option value="pending">En attente</option>
+                        <option value="processing">Préparation</option>
+                        <option value="shipped">Expédiée</option>
+                        <option value="delivered">Livrée</option>
+                        <option value="cancelled">Annulée</option>
+                      </select>
+                    </td>
+                    <td><strong>{{ order.total | fcfa }}</strong></td>
+                    <td>
+                      <button class="btn-icon" title="Voir les détails"><i class="fas fa-eye"></i></button>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      }
+
+      <!-- PRODUCTS -->
+      @if (activeTab() === 'products') {
+        <div class="admin-panel">
+          <div class="panel-header">
+            <div class="search-box">
+              <i class="fas fa-search"></i>
+              <input type="text" class="form-control" placeholder="Rechercher un produit...">
+            </div>
+            <button class="btn btn-primary"><i class="fas fa-plus"></i> Ajouter un produit</button>
+          </div>
+          
+          <div class="table-responsive">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Produit</th>
+                  <th>Catégorie</th>
+                  <th>Prix</th>
+                  <th>Stock</th>
+                  <th>Statut</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (product of allProducts(); track product.id) {
+                  <tr>
+                    <td>
+                      <div class="product-cell">
+                        <img [src]="product.images[0]" [alt]="product.name" class="product-cell-img">
+                        <div>
+                          <strong>{{ product.name }}</strong>
+                          <span class="text-xs text-muted d-block">{{ product.brand }}</span>
+                        </div>
+                      </div>
+                    </td>
+                    <td>{{ getCategoryLabel(product.category) }}</td>
+                    <td><strong>{{ product.price | fcfa }}</strong></td>
+                    <td>
+                      <span [class.text-danger]="product.stock === 0" [class.text-warning]="product.stock > 0 && product.stock < 10">
+                        {{ product.stock }} unités
+                      </span>
+                    </td>
+                    <td>
+                      @if (product.stock > 0) {
+                        <span class="badge bg-success-light text-success">Actif</span>
+                      } @else {
+                        <span class="badge bg-danger-light text-danger">Rupture</span>
+                      }
+                    </td>
+                    <td>
+                      <button class="btn-icon text-primary"><i class="fas fa-edit"></i></button>
+                      <button class="btn-icon text-danger"><i class="fas fa-trash"></i></button>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      }
+      
+      <!-- CUSTOMERS -->
+      @if (activeTab() === 'customers') {
+        <div class="admin-panel">
+          <div class="panel-body text-center py-5">
+            <i class="fas fa-users text-muted mb-3" style="font-size: 3rem;"></i>
+            <h3>Gestion des clients</h3>
+            <p class="text-muted">Module en cours de développement.</p>
+          </div>
+        </div>
+      }
+
+    </div>
+  </main>
+</div>

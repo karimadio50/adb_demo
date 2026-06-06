@@ -1,0 +1,268 @@
+<!-- ===================== TOP BAR ===================== -->
+<div class="topbar">
+  <div class="container topbar-inner">
+    <div class="topbar-left">
+      <a href="tel:+2252700000000" class="topbar-link">
+        <i class="fas fa-phone"></i>
+        +225 07 00 00 00 00
+      </a>
+      <span class="topbar-sep">|</span>
+      <a href="https://wa.me/2252700000000" target="_blank" class="topbar-link whatsapp-link">
+        <i class="fab fa-whatsapp"></i>
+        WhatsApp
+      </a>
+      <span class="topbar-sep">|</span>
+      <span class="topbar-promo">
+        <i class="fas fa-truck"></i>
+        Livraison gratuite dès 25 000 FCFA
+      </span>
+    </div>
+    <div class="topbar-right">
+      <a href="https://www.facebook.com" target="_blank" class="topbar-social"><i class="fab fa-facebook-f"></i></a>
+      <a href="https://www.instagram.com" target="_blank" class="topbar-social"><i class="fab fa-instagram"></i></a>
+      <a href="https://www.tiktok.com" target="_blank" class="topbar-social"><i class="fab fa-tiktok"></i></a>
+      <span class="topbar-sep">|</span>
+      @if (auth.isLoggedIn()) {
+        <a routerLink="/compte" class="topbar-link">Mon compte</a>
+        <span class="topbar-sep">|</span>
+        <button class="topbar-link" (click)="logout()">Déconnexion</button>
+      } @else {
+        <a routerLink="/connexion" class="topbar-link">Connexion</a>
+        <span class="topbar-sep">|</span>
+        <a routerLink="/inscription" class="topbar-link">Créer un compte</a>
+      }
+    </div>
+  </div>
+</div>
+
+<!-- ===================== MAIN HEADER ===================== -->
+<header class="main-header" [class.scrolled]="isScrolled()">
+  <div class="container header-inner">
+
+    <!-- Mobile Menu Toggle -->
+    <button class="mobile-menu-btn" (click)="toggleMobileMenu()" aria-label="Menu">
+      <span [class.open]="mobileMenuOpen()"></span>
+      <span [class.open]="mobileMenuOpen()"></span>
+      <span [class.open]="mobileMenuOpen()"></span>
+    </button>
+
+    <!-- Logo -->
+    <a routerLink="/" class="logo" aria-label="ADB Services Accueil">
+      <img src="assets/images/logo.png" alt="ADB Services Logo" class="logo-img" />
+    </a>
+
+    <!-- Search Bar -->
+    <div class="search-bar" [class.active]="searchOpen()">
+      <input
+        type="text"
+        [(ngModel)]="searchQuery"
+        (keyup.enter)="doSearch()"
+        (input)="onSearchInput()"
+        placeholder="Rechercher un produit, une marque..."
+        class="search-input"
+      >
+      <button class="search-btn" (click)="doSearch()">
+        <i class="fas fa-search"></i>
+      </button>
+
+      <!-- Live search results -->
+      @if (searchResults().length > 0 && searchQuery.trim()) {
+        <div class="search-dropdown">
+          @for (product of searchResults().slice(0, 6); track product.id) {
+            <a [routerLink]="['/produit', product.slug]" class="search-result-item" (click)="closeSearch()">
+              <img [src]="product.images[0]" [alt]="product.name">
+              <div>
+                <div class="search-result-name">{{ product.name }}</div>
+                <div class="search-result-price">{{ product.price | fcfa }}</div>
+              </div>
+            </a>
+          }
+          <a [routerLink]="['/boutique']" [queryParams]="{search: searchQuery}" class="search-see-all" (click)="closeSearch()">
+            Voir tous les résultats →
+          </a>
+        </div>
+      }
+    </div>
+
+    <!-- Header Actions -->
+    <div class="header-actions">
+      <!-- Search icon (mobile) -->
+      <button class="action-btn" (click)="toggleSearch()" aria-label="Rechercher">
+        <i class="fas fa-search"></i>
+      </button>
+
+      <!-- Wishlist -->
+      <a routerLink="/compte/favoris" class="action-btn" aria-label="Favoris">
+        <i class="far fa-heart"></i>
+        @if (wishlist.count() > 0) {
+          <span class="badge-count">{{ wishlist.count() }}</span>
+        }
+      </a>
+
+      <!-- Account -->
+      <a [routerLink]="auth.isLoggedIn() ? '/compte' : '/connexion'" class="action-btn" aria-label="Compte">
+        <i class="far fa-user"></i>
+        @if (auth.isLoggedIn()) {
+          <span class="account-name">{{ auth.user()?.firstName }}</span>
+        }
+      </a>
+
+      <!-- Cart -->
+      <button class="action-btn cart-btn" (click)="toggleMiniCart()" aria-label="Panier">
+        <i class="fas fa-shopping-bag"></i>
+        @if (cart.itemCount() > 0) {
+          <span class="badge-count">{{ cart.itemCount() }}</span>
+        }
+        <span class="cart-total-label">{{ cart.total() | fcfa }}</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ===================== NAVIGATION ===================== -->
+  <nav class="main-nav">
+    <div class="container nav-inner">
+
+      <!-- Mega menu trigger -->
+      <div class="nav-item has-dropdown" (mouseenter)="openMegaMenu()" (mouseleave)="closeMegaMenu()">
+        <a class="nav-link" href="#">
+          <i class="fas fa-th-large"></i>
+          Toutes les catégories
+          <i class="fas fa-chevron-down"></i>
+        </a>
+
+        <!-- Mega Menu -->
+        @if (megaMenuOpen()) {
+          <div class="mega-menu">
+            <div class="mega-menu-grid">
+              @for (cat of categories; track cat.id) {
+                <a
+                  [routerLink]="['/boutique']"
+                  [queryParams]="{categorie: cat.id}"
+                  class="mega-cat-item"
+                  (click)="closeMegaMenu()"
+                >
+                  <span class="mega-cat-icon">{{ cat.icon }}</span>
+                  <div>
+                    <div class="mega-cat-name">{{ cat.name }}</div>
+                    <div class="mega-cat-count">{{ cat.count }} produits</div>
+                  </div>
+                </a>
+              }
+            </div>
+            <div class="mega-promo">
+              <div class="mega-promo-text">
+                <strong>Offre du moment</strong>
+                <span>-20% avec le code MOYAH20</span>
+              </div>
+              <a routerLink="/boutique" class="btn btn-primary btn-sm" (click)="closeMegaMenu()">Découvrir</a>
+            </div>
+          </div>
+        }
+      </div>
+
+      <a routerLink="/" class="nav-link" routerLinkActive="active" [routerLinkActiveOptions]="{exact:true}">Accueil</a>
+      <a routerLink="/boutique" class="nav-link" routerLinkActive="active">Boutique</a>
+      <a [routerLink]="['/boutique']" [queryParams]="{categorie: 'savons'}" class="nav-link">Savons</a>
+      <a [routerLink]="['/boutique']" [queryParams]="{categorie: 'huiles'}" class="nav-link">Huiles</a>
+      <a [routerLink]="['/boutique']" [queryParams]="{categorie: 'parfums'}" class="nav-link">Parfums</a>
+      <a routerLink="/blog" class="nav-link" routerLinkActive="active">Blog</a>
+      <a routerLink="/contact" class="nav-link" routerLinkActive="active">Contact</a>
+      <a routerLink="/boutique" [queryParams]="{badge: 'promo'}" class="nav-link promo-nav-link">
+        <i class="fas fa-tag"></i> Promotions
+      </a>
+    </div>
+  </nav>
+</header>
+
+<!-- ===================== MINI CART PANEL ===================== -->
+@if (miniCartOpen()) {
+  <div class="overlay" (click)="closeMiniCart()"></div>
+  <div class="mini-cart-panel">
+    <div class="mini-cart-header">
+      <h3>Mon Panier <span>({{ cart.itemCount() }} article{{ cart.itemCount() > 1 ? 's' : '' }})</span></h3>
+      <button class="close-btn" (click)="closeMiniCart()"><i class="fas fa-times"></i></button>
+    </div>
+
+    @if (cart.getItems().length === 0) {
+      <div class="mini-cart-empty">
+        <i class="fas fa-shopping-bag"></i>
+        <p>Votre panier est vide</p>
+        <a routerLink="/boutique" class="btn btn-primary" (click)="closeMiniCart()">Découvrir nos produits</a>
+      </div>
+    } @else {
+      <div class="mini-cart-items">
+        @for (item of cart.getItems(); track item.product.id) {
+          <div class="mini-cart-item">
+            <img [src]="item.product.images[0]" [alt]="item.product.name">
+            <div class="mini-item-info">
+              <div class="mini-item-name">{{ item.product.name }}</div>
+              @if (item.selectedVariant) {
+                <div class="mini-item-variant">{{ item.selectedVariant }}</div>
+              }
+              <div class="mini-item-price">
+                {{ item.quantity }} × {{ item.unitPrice | fcfa }}
+              </div>
+            </div>
+            <button class="mini-item-remove" (click)="removeFromCart(item.product.id)">
+              <i class="fas fa-times"></i>
+            </button>
+          </div>
+        }
+      </div>
+
+      <div class="mini-cart-footer">
+        <div class="mini-cart-total">
+          <span>Total</span>
+          <strong>{{ cart.total() | fcfa }}</strong>
+        </div>
+        <a routerLink="/panier" class="btn btn-outline btn-block" (click)="closeMiniCart()">Voir le panier</a>
+        <a routerLink="/commande" class="btn btn-primary btn-block" (click)="closeMiniCart()">Commander</a>
+      </div>
+    }
+  </div>
+}
+
+<!-- ===================== MOBILE MENU ===================== -->
+@if (mobileMenuOpen()) {
+  <div class="overlay" (click)="closeMobileMenu()"></div>
+  <div class="mobile-menu-panel">
+    <div class="mobile-menu-header">
+      <span class="logo-text"><strong>ADB</strong> Services</span>
+      <button (click)="closeMobileMenu()"><i class="fas fa-times"></i></button>
+    </div>
+
+    @if (auth.isLoggedIn()) {
+      <div class="mobile-user-info">
+        <i class="far fa-user-circle"></i>
+        <span>Bonjour, {{ auth.user()?.firstName }}</span>
+      </div>
+    }
+
+    <nav class="mobile-nav">
+      <a routerLink="/" (click)="closeMobileMenu()"><i class="fas fa-home"></i> Accueil</a>
+      <a routerLink="/boutique" (click)="closeMobileMenu()"><i class="fas fa-store"></i> Boutique</a>
+      <a [routerLink]="['/boutique']" [queryParams]="{categorie:'savons'}" (click)="closeMobileMenu()">↳ Savons</a>
+      <a [routerLink]="['/boutique']" [queryParams]="{categorie:'huiles'}" (click)="closeMobileMenu()">↳ Huiles de soin</a>
+      <a [routerLink]="['/boutique']" [queryParams]="{categorie:'pomades'}" (click)="closeMobileMenu()">↳ Pomades & Crèmes</a>
+      <a [routerLink]="['/boutique']" [queryParams]="{categorie:'parfums'}" (click)="closeMobileMenu()">↳ Parfums</a>
+      <a [routerLink]="['/boutique']" [queryParams]="{categorie:'soins'}" (click)="closeMobileMenu()">↳ Soins</a>
+      <a routerLink="/blog" (click)="closeMobileMenu()"><i class="fas fa-blog"></i> Blog Beauté</a>
+      <a routerLink="/a-propos" (click)="closeMobileMenu()"><i class="fas fa-info-circle"></i> À Propos</a>
+      <a routerLink="/contact" (click)="closeMobileMenu()"><i class="fas fa-envelope"></i> Contact</a>
+      <a routerLink="/faq" (click)="closeMobileMenu()"><i class="fas fa-question-circle"></i> FAQ</a>
+      @if (!auth.isLoggedIn()) {
+        <a routerLink="/connexion" class="mobile-nav-cta" (click)="closeMobileMenu()">
+          <i class="far fa-user"></i> Connexion
+        </a>
+      } @else {
+        <a routerLink="/compte" (click)="closeMobileMenu()"><i class="far fa-user"></i> Mon Compte</a>
+        <button (click)="logout(); closeMobileMenu()"><i class="fas fa-sign-out-alt"></i> Déconnexion</button>
+      }
+    </nav>
+
+    <div class="mobile-menu-contact">
+      <a href="tel:+2252700000000"><i class="fas fa-phone"></i> +225 07 00 00 00 00</a>
+      <a href="https://wa.me/2252700000000" target="_blank"><i class="fab fa-whatsapp"></i> WhatsApp</a>
+    </div>
+  </div>
+}
